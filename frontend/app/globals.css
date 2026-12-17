@@ -1,0 +1,321 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: var(--font-anton), "Impact", sans-serif;
+  --font-serif: var(--font-dm-display), "Georgia", serif;
+  --font-body: var(--font-dm-text), "Georgia", serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+
+  --color-cream: #fff4e2;
+  --color-ink: #1a140f;
+  --color-ceramic: #1f4fa8;
+  --color-wood: #8a5a2b;
+  --color-night: #0e0b09;
+  --color-gold: #e9b949;
+  --color-paper: #faf6ec;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@property --dish-bg {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #d9431e;
+}
+@property --dish-deep {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #9e2a10;
+}
+@property --dish-ink {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #fff4e2;
+}
+
+:root {
+  /* Set at runtime from the active dish. */
+  --dish-bg: #d9431e;
+  --dish-deep: #9e2a10;
+  --dish-ink: #fff4e2;
+  --dish-title: #fff4e2;
+  --dish-ink-soft: color-mix(in srgb, var(--dish-ink) 82%, transparent);
+  --dish-line: color-mix(in srgb, var(--dish-ink) 30%, transparent);
+  transition:
+    --dish-bg 0.6s ease,
+    --dish-deep 0.6s ease,
+    --dish-ink 0.6s ease;
+}
+
+html {
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+body {
+  font-family: var(--font-body);
+  overflow-x: hidden;
+}
+
+/* ---------------------------------------------------------------- focus */
+:where(a, button, input, select, textarea, [tabindex], summary):focus-visible {
+  outline: 2px solid var(--focus, currentColor);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+.sr-only-focusable:not(:focus) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* --------------------------------------------------------- type helpers */
+.label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* 3D extruded display type: fill + stacked shadows in a darker shade, down-right. */
+.extrude {
+  color: var(--fill, var(--color-cream));
+  text-shadow:
+    0.006em 0.006em 0 var(--side, #00000055),
+    0.012em 0.012em 0 var(--side, #00000055),
+    0.018em 0.018em 0 var(--side, #00000055),
+    0.024em 0.024em 0 var(--side, #00000055),
+    0.03em 0.03em 0 var(--side, #00000055),
+    0.036em 0.036em 0 var(--side, #00000055),
+    0.042em 0.042em 0 var(--side, #00000055),
+    0.048em 0.048em 0 var(--side, #00000055),
+    0.06em 0.07em 0.05em rgb(0 0 0 / 0.25);
+}
+/* Outlined variant: cream fill, ink edge, ink extrusion. */
+.extrude-outline {
+  color: var(--color-cream);
+  -webkit-text-stroke: 0.012em var(--color-ink);
+  paint-order: stroke fill;
+  text-shadow:
+    0.01em 0.01em 0 var(--color-ink),
+    0.02em 0.02em 0 var(--color-ink),
+    0.03em 0.03em 0 var(--color-ink),
+    0.04em 0.04em 0 var(--color-ink),
+    0.05em 0.05em 0 var(--color-ink);
+}
+.outline-word {
+  color: transparent;
+  -webkit-text-stroke: 1px currentColor;
+}
+
+/* --------------------------------------------------------------- texture */
+.grain {
+  position: relative;
+  isolation: isolate;
+}
+.grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 60;
+  opacity: 0.04;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+.vignette {
+  background-image:
+    radial-gradient(120% 95% at 50% 35%, transparent 40%, var(--vig, rgb(0 0 0 / 0.5)) 100%),
+    linear-gradient(to bottom, transparent 45%, color-mix(in srgb, var(--vig, black) 70%, transparent) 100%);
+}
+
+/* ---------------------------------------------------------------- pills */
+.pill {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  height: 44px;
+  padding: 0 1.4rem;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition: color 0.45s var(--ease-out-expo);
+}
+.pill::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--sweep, currentColor);
+  transform: translate3d(0, 101%, 0);
+  transition: transform 0.55s var(--ease-out-expo);
+}
+.pill:hover::before,
+.pill:focus-visible::before {
+  transform: translate3d(0, 0, 0);
+}
+.pill:disabled {
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+/* ----------------------------------------------------------------- motion */
+@keyframes bob {
+  0%,
+  100% {
+    transform: translate3d(0, -6px, 0) rotate(var(--tilt, 0deg));
+  }
+  50% {
+    transform: translate3d(0, 8px, 0) rotate(calc(var(--tilt, 0deg) + 6deg));
+  }
+}
+.bob {
+  animation: bob var(--dur, 4s) ease-in-out var(--delay, 0s) infinite;
+  will-change: transform;
+}
+@keyframes breathe {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.012);
+  }
+}
+.breathe {
+  animation: breathe 6s ease-in-out infinite;
+}
+@keyframes steam {
+  0% {
+    transform: translate3d(0, 20px, 0) scaleX(0.8);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.55;
+  }
+  100% {
+    transform: translate3d(var(--drift, 8px), -120px, 0) scaleX(1.35);
+    opacity: 0;
+  }
+}
+.steam-wisp {
+  animation: steam 4s ease-out var(--delay, 0s) infinite backwards;
+  will-change: transform, opacity;
+}
+@keyframes marquee {
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+.marquee {
+  animation: marquee 40s linear infinite;
+}
+.marquee-wrap:hover .marquee {
+  animation-play-state: paused;
+}
+@keyframes spin-slow {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.spin-60 {
+  animation: spin-slow 60s linear infinite;
+}
+@keyframes nudge {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(11px);
+  }
+}
+@keyframes draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes shimmer {
+  to {
+    transform: translateX(100%);
+  }
+}
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  background: rgb(255 255 255 / 0.08);
+}
+.skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.12), transparent);
+  animation: shimmer 1.4s infinite;
+}
+
+/* Hide intro targets until the intro timeline reveals them (set by an inline script). */
+html.intro [data-intro] {
+  opacity: 0;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  html.has-cursor .site,
+  html.has-cursor .site :where(a, button, [data-cursor]) {
+    cursor: none;
+  }
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* ------------------------------------------------------------- the board */
+.board-box {
+  --bw: min(92vw, 560px);
+  width: var(--bw);
+  height: calc(var(--bw) * 0.62);
+}
+@media (min-width: 768px) {
+  .board-box {
+    --bw: min(70vw, 620px);
+  }
+}
+@media (min-width: 1280px) {
+  .board-box {
+    --bw: min(42vw, 84vh);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bob,
+  .breathe,
+  .steam-wisp,
+  .marquee,
+  .spin-60 {
+    animation: none !important;
+  }
+}
